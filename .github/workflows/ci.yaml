@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 's390x-gha']
   pull_request:
     types: [ opened, synchronize, reopened ]
 
@@ -12,13 +12,18 @@ concurrency:
 
 jobs:
   test:
-    name: "test with JDK=${{matrix.java-dist}}:${{matrix.java-ver}}"
-    runs-on: [ubuntu-latest]
+    name: "test on ${{matrix.arch}} with (JDK=${{matrix.java-dist}}:${{matrix.java-ver}})"
+    runs-on: ${{matrix.runner}}
     strategy:
       fail-fast: false
       matrix:
         java-ver: [17]
         java-dist: ['temurin']
+        include:
+          - arch: 'x64'
+            runner: [ubuntu-latest]
+          - arch: 's390x'
+            runner: [self-hosted, s390x]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,13 +39,18 @@ jobs:
         run: ./gradlew --no-daemon -PmaxParallelForks=1 build
 
   integration-test:
-    name: "integration-test with JDK=${{matrix.java-dist}}:${{matrix.java-ver}}"
-    runs-on: [ubuntu-latest]
+    name: "integration-test on ${{matrix.arch}} with (JDK=${{matrix.java-dist}}:${{matrix.java-ver}})"
+    runs-on: ${{matrix.runner}}
     strategy:
       fail-fast: false
       matrix:
         java-ver: [17]
         java-dist: ['temurin']
+        include:
+          - arch: 'x64'
+            runner: [ubuntu-latest]
+          - arch: 's390x'
+            runner: [self-hosted, s390x]
     steps:
       - uses: actions/checkout@v4
         with:
