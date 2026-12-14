@@ -29,6 +29,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # so gradle doesn't fail traversing the history
+      # Build s390x Kafka image 
+      - name: Setup Docker and Build Kafka image (s390x)
+        if: matrix.arch == 's390x'
+        run: |
+          sudo usermod -aG docker $USER || true
+          sudo setfacl -m u:$USER:rw /var/run/docker.sock
+          curl -sSLO https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-examples/6515884d2eac78d28ccd0e0487276dd4f8aa4de5/ApacheKafka/Dockerfile
+          sed -i 's/4\.3\.1/4\.3\.2/g' Dockerfile
+          docker build -t apache/kafka:4.3.2 .
       - uses: actions/setup-java@v4
         with:
           java-version: ${{ matrix.java-ver }}
@@ -57,6 +66,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # so gradle doesn't fail traversing the history
+      # Build s390x Kafka image 
+      - name: Setup Docker and Build Kafka image (s390x)
+        if: matrix.arch == 's390x'
+        run: |
+          sudo usermod -aG docker $USER || true
+          sudo setfacl -m u:$USER:rw /var/run/docker.sock
+          curl -sSLO https://raw.githubusercontent.com/linux-on-ibm-z/dockerfile-examples/6515884d2eac78d28ccd0e0487276dd4f8aa4de5/ApacheKafka/Dockerfile
+          sed -i 's/4\.3\.1/4\.3\.2/g' Dockerfile
+          docker build -t apache/kafka:4.3.2 .
       - uses: actions/setup-java@v4
         with:
           java-version: ${{ matrix.java-ver }}
